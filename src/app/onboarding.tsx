@@ -4,7 +4,7 @@ import {Text, View} from "react-native";
 const Onboarding = () => {
     return (
         <View>
-            <Text>
+            <Text className="">
                 Hello world from the onboarding page
             </Text>
         </View>

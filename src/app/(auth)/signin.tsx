@@ -5,8 +5,8 @@ import {Link} from "expo-router";
 const Signin = () => {
     return (
         <View>
-            <Text>Signin</Text>
-            <Link href={"/(auth)/signup"}>Don't have an account? Signup</Link>
+            <Text className="font-outfit">Signin</Text>
+            <Link href={"/(auth)/signup"} className="font-outfit-medium">Don't have an account? Signup</Link>
         </View>
     )
 }
