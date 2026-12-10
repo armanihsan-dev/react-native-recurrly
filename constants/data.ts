@@ -8,7 +8,7 @@ export const tabs: AppTab[] = [
 ];
 
 export const HOME_USER = {
-    name: "Sabaoon - Software Engineer",
+    name: "Khalfan khan",
 };
 
 export const HOME_BALANCE = {

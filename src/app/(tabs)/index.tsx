@@ -1,33 +1,80 @@
-import { Text, View, StyleSheet } from "react-native";
-import {Link} from "expo-router";
-
 import {styled} from 'nativewind'
 import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
+import {FlatList, Image, Text, View} from "react-native";
+import images from "@/constants/images";
+import {HOME_BALANCE, HOME_SUBSCRIPTIONS, HOME_USER, UPCOMING_SUBSCRIPTIONS} from "@/constants/data";
+import {icons} from "@/constants/icons";
+import {formatCurrency} from "@/lib/utils";
+import dayjs from "dayjs";
+import ListHeading from "@/components/ListHeading";
+import UpcomingSubscriptionCard from "@/components/UpcomingSubscriptionCard";
+import SubscriptionCard from "@/components/SubscriptionCard";
+import {useState} from "react";
 const SafeAreaView = styled(RNSafeAreaView)
 
 
 export default function Index() {
+    const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
   return (
-      <SafeAreaView className={'flex-1 bg-background p-5'}>
-        <Text className="text-4xl font-sans-bold">Home - garden</Text>
-        <Text className="text-4xl font-sans-bold">Home</Text>
+      <SafeAreaView className={'flex-1 bg-background p-5 '}>
 
-          <Link href={'/onboarding'} className={'mt-2  bg-primary text-white rounded-2xl p-3 font-sans-extrabold'}>Onboarding</Link>
-          <Link href={'/(auth)/signup'} className={'mt-2  bg-primary text-white rounded-2xl p-3 font-sans-medium'}>Signup</Link>
-          <Link href={'/(auth)/signin'} className={'mt-2  bg-primary text-white rounded-2xl p-3 font-sans-medium'}>Signin</Link>
+              <FlatList
+                  data={HOME_SUBSCRIPTIONS}
+                  ListHeaderComponent={()=>(
+                      <>
+                          <View className={'home-header'}>
+                              <View className={'home-user'}>
+                                  <Image source={images.avatar} className={'home-avatar'}/>
+                                  <Text className={'home-user-name'}>
+                                      {HOME_USER.name}
+                                  </Text>
+                              </View>
+                              <Image source={icons.add} className={'home-add-icon'}/>
+                          </View>
 
-        <Link href={'/subscriptions'} className={'mt-2  bg-primary text-white rounded-2xl p-3 font-sans-medium'}>Subscription</Link>
-          <Link href={{pathname:'/subscriptions/[id]', params: {id: 'spotify'}}} className={'mt-2  bg-primary text-white rounded-2xl p-3 font-sans-medium'}>Spotify</Link>
-          <Link href={{pathname:'/subscriptions/[id]', params: {id: 'claude'}}} className={'mt-2  bg-primary text-white rounded-2xl p-3 font-sans-medium'}>claude</Link>
+                          <View className={'home-balance-card'}>
+                              <Text className={'home-balance-label'}>
+                                  Balance
+                              </Text>
+                              <View className={'home-balance-row'}>
+                                  <Text className={'home-balance-amount'}>{formatCurrency(HOME_BALANCE.amount)} </Text>
+                                  <Text className={'home-balance-date'}>{dayjs(HOME_BALANCE.nextRenewalDate).format("DD/MM/YY")}</Text>
+                              </View>
+                          </View>
+
+                          <View className={'mb-5'}>
+                              <ListHeading title={'Upcoming'}/>
+                              <FlatList
+                                  data={UPCOMING_SUBSCRIPTIONS}
+                                  renderItem={({item}) =>(<UpcomingSubscriptionCard data={item} />)}
+                                  keyExtractor={item => item.id}
+                                  horizontal={true}
+                                  showsHorizontalScrollIndicator={false}
+                                  ListEmptyComponent={<Text className={'home-empty-state'}>No upcoming subscriptions</Text>}
+                              />
+                          </View>
+                          <ListHeading title={'All Subscriptions'}/>
+                      </>
+                  )}
+                  renderItem={({item}) => (
+                        <SubscriptionCard
+                            {...item}
+                            expanded={expandedSubscriptionId === item.id}
+                            onPress={() =>
+                                setExpandedSubscriptionId(expandedSubscriptionId === item.id ? null : item.id)}
+                        />
+                  )}
+                  keyExtractor={item => item.id}
+                  extraData={expandedSubscriptionId}
+                  ItemSeparatorComponent={() => <View className={'h-4'}/>}
+                  style={{ flex: 1 }}
+                  showsVerticalScrollIndicator={false}
+                  ListEmptyComponent={<Text className={'home-empty-state'}>No subscriptions found</Text>}
+                  contentContainerClassName={'pb-30'}
+              />
       </SafeAreaView>
   );
 }
 
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
+
